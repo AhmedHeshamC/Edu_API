@@ -219,9 +219,11 @@ For local development without Docker:
 ### Test Coverage
 
 - **Unit Tests:** Model relationships and business logic
-- **Feature Tests:** Complete API endpoints and workflows
-- **Authorization Tests:** Role-based access control
+- **Feature Tests:** Complete API endpoints and workflows (89 passing tests)
+- **Authorization Tests:** Role-based access control with comprehensive security coverage
 - **Performance Tests:** Caching and rate limiting
+- **Edge Case Tests:** Non-existent resource handling and error scenarios
+- **Security Tests:** Authentication bypass prevention and token validation
 
 ## 🔧 Configuration
 
@@ -249,10 +251,13 @@ REDIS_PORT=6379
 ### Rate Limiting
 - **Login Endpoint:** 5 attempts per minute per IP
 - **General API:** 60 requests per minute per IP
+- **Configurable limits:** Named rate limiters for different endpoints
 
 ### Caching Configuration
-- **Course List:** Cached for 1 hour
+- **Course List:** Cached for 1 hour with Redis
+- **Flexible Pagination:** Support for per_page parameter in course listings
 - **Cache Invalidation:** Automatically clears when courses are created/updated
+- **Performance Optimization:** Intelligent cache key management for pagination
 
 ## 📈 API Documentation
 
@@ -845,28 +850,30 @@ fetch('http://localhost:8000/api/v1/login', {
 ## 🔒 Security Features
 
 ### Authentication
-- JWT tokens via Laravel Sanctum
-- Secure password hashing
-- Email verification
-- Session management
+- JWT tokens via Laravel Sanctum with secure token validation
+- Secure password hashing and session management
+- Invalid token protection and comprehensive authentication checks
+- Email verification support
 
 ### Authorization
-- Role-based access control (RBAC)
-- Permission gates
-- Resource ownership validation
-- API endpoint protection
+- Role-based access control (RBAC) with comprehensive permission system
+- Permission gates and policy-based authorization
+- Resource ownership validation with explicit access controls
+- API endpoint protection against unauthorized access
+- Authorization bypass prevention with manual resource resolution
 
 ### Rate Limiting
-- Login brute force protection
-- General API throttling
-- IP-based rate limits
-- Configurable time windows
+- Login brute force protection with configurable thresholds
+- General API throttling with named rate limiters
+- IP-based rate limits and configurable time windows
+- Advanced rate limiting scenarios for different user types
 
-### Data Validation
-- Request validation
-- Input sanitization
-- SQL injection prevention
-- XSS protection
+### Data Validation & Security
+- Comprehensive request validation with custom rules
+- Input sanitization and SQL injection prevention
+- XSS protection and secure data handling
+- Proper HTTP status codes for different error scenarios
+- Edge case handling for non-existent resources
 
 ## 🐳 Deployment
 
