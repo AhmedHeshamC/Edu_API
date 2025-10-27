@@ -20,6 +20,13 @@ class EnrollmentController extends Controller
         $course = Course::findOrFail($courseId);
         $user = auth()->user();
 
+        // Check if user is the teacher of the course
+        if ($course->teacher_id === $user->id) {
+            return response()->json([
+                'message' => 'Teachers cannot enroll in their own courses',
+            ], 403);
+        }
+
         // Check if user is already enrolled
         if ($course->students()->where('user_id', $user->id)->exists()) {
             return response()->json([

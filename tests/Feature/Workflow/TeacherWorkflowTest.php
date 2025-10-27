@@ -151,9 +151,7 @@ class TeacherWorkflowTest extends TestCase
 
         // 7. Enroll Students in Course (Teacher View)
         foreach ($students as $student) {
-            $enrollResponse = $this->withHeaders([
-                'Authorization' => 'Bearer ' . $student->createToken('auth_token')->plainTextToken,
-            ])->postJson("/api/v1/courses/{$courseId}/enroll");
+            $enrollResponse = $this->actingAs($student)->postJson("/api/v1/courses/{$courseId}/enroll");
 
             $enrollResponse->assertStatus(200)
                           ->assertJson(['message' => 'Successfully enrolled in the course']);
@@ -161,9 +159,7 @@ class TeacherWorkflowTest extends TestCase
 
         // 8. Check Submissions for Each Assignment
         foreach ($createdAssignments as $assignmentId) {
-            $submissionsResponse = $this->withHeaders([
-                'Authorization' => 'Bearer ' . $token,
-            ])->getJson("/api/v1/assignments/{$assignmentId}/submissions");
+            $submissionsResponse = $this->actingAs($teacher)->getJson("/api/v1/assignments/{$assignmentId}/submissions");
 
             $submissionsResponse->assertStatus(200)
                               ->assertJsonCount(0); // No submissions yet

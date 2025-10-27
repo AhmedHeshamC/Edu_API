@@ -36,18 +36,15 @@ Route::prefix('v1')->group(function () {
             ->middleware('can:enroll,course');
 
         // Assignment routes
-        Route::post('/courses/{course}/assignments', [AssignmentController::class, 'store'])
-            ->middleware('can:createAssignment,course');
+        Route::post('/courses/{course}/assignments', [AssignmentController::class, 'store']);
 
-        Route::get('/assignments/{assignment}/submissions', [AssignmentController::class, 'submissions'])
-            ->middleware('can:view-submissions,assignment');
+        Route::get('/assignments/{assignment}/submissions', [AssignmentController::class, 'submissions']);
 
         // Submission routes
         Route::post('/assignments/{assignment}/submissions', [SubmissionController::class, 'store'])
             ->middleware('can:submit-assignment,assignment');
 
         // Grading routes
-        Route::post('/submissions/{submission}/grade', [GradingController::class, 'store'])
-            ->middleware('can:grade-submission,submission');
+        Route::post('/submissions/{submission}/grade', [GradingController::class, 'store']);
     });
 });

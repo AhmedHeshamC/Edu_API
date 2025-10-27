@@ -7,6 +7,7 @@ use App\Models\Submission;
 use App\Http\Resources\SubmissionResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class SubmissionController extends Controller
 {
@@ -17,8 +18,11 @@ class SubmissionController extends Controller
      * @param Assignment $assignment
      * @return JsonResponse
      */
-    public function store(Request $request, Assignment $assignment): JsonResponse
+    public function store(Request $request, $assignmentId): JsonResponse
     {
+        // Manually find the assignment to avoid route model binding issues
+        $assignment = Assignment::findOrFail($assignmentId);
+
         $validated = $request->validate([
             'content' => ['required', 'string'],
         ]);

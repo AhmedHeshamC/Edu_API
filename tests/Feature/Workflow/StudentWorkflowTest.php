@@ -167,7 +167,7 @@ class StudentWorkflowTest extends TestCase
             'content' => 'This should fail',
         ]);
 
-        $nonExistentSubmissionResponse->assertStatus(403); // Authorization fails before 404
+        $nonExistentSubmissionResponse->assertStatus(404); // Assignment not found
 
         // 10. Test Resubmission (should fail or be handled appropriately)
         $firstAssignment = $assignments[0];
@@ -185,7 +185,7 @@ class StudentWorkflowTest extends TestCase
             'Authorization' => 'Bearer ' . $token,
         ])->postJson("/api/v1/courses/999/enroll");
 
-        $nonExistentEnrollResponse->assertStatus(403);
+        $nonExistentEnrollResponse->assertStatus(404); // Course not found
 
         // 12. Test Unauthorized Actions
         $unauthorizedCourseCreation = $this->withHeaders([
@@ -215,14 +215,12 @@ class StudentWorkflowTest extends TestCase
         $this->assertNotNull($finalStudentCheck);
         $this->assertEquals($studentData['name'], $finalStudentCheck->name);
         $this->assertEquals($studentData['email'], $finalStudentCheck->email);
-        $this->assertCount(1, $finalStudentCheck->courses);
-        $this->assertEquals($course->id, $finalStudentCheck->courses->first()->id);
+        $this->assertCount(1, $finalStudentCheck->enrolledCourses);
+        $this->assertEquals($course->id, $finalStudentCheck->enrolledCourses->first()->id);
         $this->assertCount(3, $finalStudentCheck->submissions);
 
         // 15. Test Teacher Cannot Enroll in Own Course
-        $teacherEnrollResponse = $this->withHeaders([
-            'Authorization' => 'Bearer ' . $teacher->createToken('auth_token')->plainTextToken,
-        ])->postJson("/api/v1/courses/{$course->id}/enroll");
+        $teacherEnrollResponse = $this->actingAs($teacher)->postJson("/api/v1/courses/{$course->id}/enroll");
 
         $teacherEnrollResponse->assertStatus(403);
 
@@ -304,7 +302,7 @@ class StudentWorkflowTest extends TestCase
             'content' => 'Test content',
         ]);
 
-        $nonExistentAssignmentResponse->assertStatus(403);
+        $nonExistentAssignmentResponse->assertStatus(404); // Assignment doesn't exist
 
         // Test empty submission content
         $assignment = Assignment::create([

@@ -44,8 +44,16 @@ class CoursePolicy
     /**
      * Determine whether the user can create assignments for the course.
      */
-    public function createAssignment(User $user, Course $course): bool
+    public function createAssignment(User $user, $course): bool
     {
+        // Handle both Course objects and course IDs
+        if (is_numeric($course)) {
+            $course = Course::find($course);
+            if (!$course) {
+                return false;
+            }
+        }
+
         // Teachers can create assignments for their own courses
         // Admins can create assignments for any course
         return $course->teacher_id === $user->id || $user->hasRole('admin');

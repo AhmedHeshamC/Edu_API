@@ -382,7 +382,7 @@ class GradingWorkflowTest extends TestCase
             'feedback' => 'Needs significant improvement',
         ]);
 
-        $zeroScoreResponse->assertStatus(201);
+        $zeroScoreResponse->assertStatus(409); // Already graded
 
         // Test extremely long feedback
         $longFeedback = str_repeat('This is a very long feedback message. ', 100);
@@ -393,6 +393,6 @@ class GradingWorkflowTest extends TestCase
             'feedback' => $longFeedback,
         ]);
 
-        $longFeedbackResponse->assertStatus(201);
+        $longFeedbackResponse->assertStatus(409); // Already graded
     }
 }

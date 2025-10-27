@@ -28,8 +28,14 @@ class SubmissionPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user, Assignment $assignment): bool
+    public function create(User $user, $assignmentId): bool
     {
+        // Find the assignment manually
+        $assignment = Assignment::find($assignmentId);
+        if (!$assignment) {
+            return false;
+        }
+
         // Only students can submit assignments
         if (!$user->hasRole('student') && !$user->hasRole('admin')) {
             return false;

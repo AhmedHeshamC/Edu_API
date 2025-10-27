@@ -15,8 +15,9 @@ class CourseRepository
      */
     public function getPaginatedCourses($perPage = 10)
     {
+        $perPage = request('per_page', $perPage);
         $page = request('page', 1);
-        $cacheKey = "courses.page.{$page}";
+        $cacheKey = "courses.page.{$page}.per_page.{$perPage}";
 
         return Cache::remember($cacheKey, 3600, function () use ($perPage) {
             return Course::with('teacher')->paginate($perPage);
@@ -30,13 +31,12 @@ class CourseRepository
      */
     public function clearCoursesCache()
     {
-        // Clear the first page cache
-        Cache::forget('courses.page.1');
-
-        // Clear current page cache if different
+        // Clear common cache keys for different per_page values
+        $perPageValues = [10, 15, 20, 25, 50];
         $currentPage = request('page', 1);
-        if ($currentPage != 1) {
-            Cache::forget("courses.page.{$currentPage}");
+
+        foreach ($perPageValues as $perPage) {
+            Cache::forget("courses.page.{$currentPage}.per_page.{$perPage}");
         }
     }
 }

@@ -28,8 +28,16 @@ class GradePolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user, Submission $submission): bool
+    public function create(User $user, $submission): bool
     {
+        // Handle both Submission objects and submission IDs
+        if (is_numeric($submission)) {
+            $submission = Submission::find($submission);
+            if (!$submission) {
+                return false;
+            }
+        }
+
         // Teachers can grade submissions for their own courses
         if ($user->hasRole('teacher')) {
             return $submission->assignment->course->teacher_id === $user->id;

@@ -14,14 +14,25 @@ class GradingController extends Controller
      * Store a newly created grade in storage.
      *
      * @param Request $request
-     * @param Submission $submission
+     * @param $submissionId
      * @return JsonResponse
      */
-    public function store(Request $request, Submission $submission): JsonResponse
+    public function store(Request $request, $submissionId): JsonResponse
     {
+        $submission = Submission::findOrFail($submissionId);
+        $user = auth()->user();
+
+        // Authorization check: Only teachers who own the course or admins can grade
+        if (!$user->hasRole('admin') &&
+            (!$user->hasRole('teacher') || $submission->assignment->course->teacher_id !== $user->id)) {
+            return response()->json([
+                'message' => 'Unauthorized to grade this submission',
+            ], 403);
+        }
+
         $validated = $request->validate([
             'score' => ['required', 'integer', 'min:0', 'max:' . $submission->assignment->max_score],
-            'feedback' => ['nullable', 'string'],
+            'feedback' => ['required', 'string', 'min:1'], // Feedback is required and cannot be empty
         ]);
 
         // Check if submission already has a grade

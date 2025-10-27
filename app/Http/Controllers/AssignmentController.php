@@ -22,6 +22,14 @@ class AssignmentController extends Controller
     public function store(Request $request, $courseId): JsonResponse
     {
         $course = Course::findOrFail($courseId);
+        $user = auth()->user();
+
+        // Authorization check: Only teachers who own the course or admins can create assignments
+        if ($course->teacher_id !== $user->id && !$user->hasRole('admin')) {
+            return response()->json([
+                'message' => 'Unauthorized to create assignments for this course',
+            ], 403);
+        }
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -44,11 +52,21 @@ class AssignmentController extends Controller
     /**
      * Display all submissions for a specific assignment.
      *
-     * @param Assignment $assignment
+     * @param $assignmentId
      * @return JsonResponse
      */
-    public function submissions(Assignment $assignment): JsonResponse
+    public function submissions($assignmentId): JsonResponse
     {
+        $assignment = Assignment::findOrFail($assignmentId);
+        $user = auth()->user();
+
+        // Authorization check: Only the course teacher or admin can view submissions
+        if ($assignment->course->teacher_id !== $user->id && !$user->hasRole('admin')) {
+            return response()->json([
+                'message' => 'Unauthorized to view submissions for this assignment',
+            ], 403);
+        }
+
         $submissions = Submission::where('assignment_id', $assignment->id)
             ->with(['student:id,name,email', 'grade:id,score,feedback,graded_by'])
             ->get()

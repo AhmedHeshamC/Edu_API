@@ -57,6 +57,23 @@ class AssignmentPolicy
     }
 
     /**
+     * Determine whether the user can view submissions for the assignment.
+     */
+    public function viewSubmissions(User $user, $assignment): bool
+    {
+        // Handle both Assignment objects and assignment IDs
+        if (is_numeric($assignment)) {
+            $assignment = Assignment::find($assignment);
+            if (!$assignment) {
+                return false;
+            }
+        }
+
+        // Only the course teacher or admin can view all submissions
+        return $assignment->course->teacher_id === $user->id || $user->hasRole('admin');
+    }
+
+    /**
      * Determine whether the user can restore the model.
      */
     public function restore(User $user, Assignment $assignment): bool
