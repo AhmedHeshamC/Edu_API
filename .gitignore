@@ -1,0 +1,115 @@
+# Laravel Framework specific .gitignore
+# This file is tailored for Laravel educational-platform-api project
+
+# Environment Variables
+.env
+.env.backup
+.env.production
+.env.local
+.env.testing
+.env.example.backup
+
+# Laravel Core Files
+.phpunit.result.cache
+.phpunit.cache
+.phpactor.json
+
+# IDE Files
+.idea
+.nova
+.vscode
+.zed
+.fleet
+
+# Node.js & Dependencies
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Laravel Specific Directories
+/storage/app/public
+/public/storage
+public/hot
+public/build
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+storage/logs/*.log
+
+# Application Storage
+storage/*.key
+storage/pail
+
+# Vendor Directory
+vendor/
+composer.lock
+
+# Development Files
+Homestead.json
+Homestead.yaml
+/auth.json
+
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary Files
+*.tmp
+*.temp
+.cache
+.sass-cache
+
+# Logs
+*.log
+
+# Database Files
+*.sqlite
+*.sqlite3
+*.db
+
+# Coverage Reports
+coverage/
+*.lcov
+
+# Build Outputs
+dist/
+build/
+
+# Testing Files
+tests/Feature/Workflow/DebugPermissionTest.php
+tests/Feature/Workflow/MinimalWorkflowTest.php
+tests/Feature/Workflow/RouteParameterTest.php
+
+# Additional educational platform specific files
+/storage/app/courses/
+/storage/app/assignments/
+/storage/app/submissions/
+/storage/app/grades/
+/storage/framework/cache/data/courses/
+/storage/framework/cache/data/assignments/
+
+# Local development files
+docker-compose.override.yml
+.local/
+dev/
+
+# Package manager files
+package-lock.json
+yarn.lock
+
+# Configuration backups
+config/app.php.backup
+config/database.php.backup
+
+# Additional development files
+.phpactor.json
+.phpunit.result.cache
