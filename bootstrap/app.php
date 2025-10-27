@@ -24,7 +24,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
             // Specific rate limiter for login endpoint
             RateLimiter::for('login', function (Request $request) {
-                return Limit::perMinute(5)->by($request->ip());
+                // Rate limit by both IP and email to prevent shared IP issues in testing
+                // and provide better isolation between different users
+                $email = $request->input('email', 'unknown');
+                $key = $request->ip() . ':' . md5($email);
+                return Limit::perMinute(5)->by($key);
             });
         },
     )
