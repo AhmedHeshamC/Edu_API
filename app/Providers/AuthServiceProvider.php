@@ -36,7 +36,12 @@ class AuthServiceProvider extends ServiceProvider
         $this->registerPolicies();
 
         // Define gate for assignment submission
-        Gate::define('submit-assignment', function (User $user, Assignment $assignment) {
+        Gate::define('submit-assignment', function (User $user, $assignment) {
+            // Handle if assignment ID is passed instead of Assignment object
+            if (is_string($assignment) || is_numeric($assignment)) {
+                $assignment = Assignment::findOrFail($assignment);
+            }
+
             // Only students can submit assignments
             if (!$user->hasRole('student') && !$user->hasRole('admin')) {
                 return false;
@@ -52,7 +57,12 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         // Define gate for grading submissions
-        Gate::define('grade-submission', function (User $user, Submission $submission) {
+        Gate::define('grade-submission', function (User $user, $submission) {
+            // Handle if submission ID is passed instead of Submission object
+            if (is_string($submission) || is_numeric($submission)) {
+                $submission = Submission::findOrFail($submission);
+            }
+
             // Teachers can grade submissions for their own courses
             if ($user->hasRole('teacher')) {
                 return $submission->assignment->course->teacher_id === $user->id;
@@ -63,10 +73,20 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         // Define gate for viewing assignment submissions
-        Gate::define('view-submissions', function (User $user, Assignment $assignment) {
+        Gate::define('view-submissions', function (User $user, $assignment) {
+            // Handle if assignment ID is passed instead of Assignment object
+            if (is_string($assignment) || is_numeric($assignment)) {
+                $assignment = Assignment::findOrFail($assignment);
+            }
+
             // Teachers can view submissions for their own assignments
             if ($user->hasRole('teacher')) {
                 return $assignment->course->teacher_id === $user->id;
+            }
+
+            // Students can view submissions if they're enrolled in the course
+            if ($user->hasRole('student')) {
+                return $assignment->course->students()->where('user_id', $user->id)->exists();
             }
 
             // Admins can view submissions for any assignment
@@ -80,23 +100,13 @@ class AuthServiceProvider extends ServiceProvider
                 $course = Course::findOrFail($course);
             }
 
-            // Check if user has teacher role - check all guards
-            $hasTeacherRole = $user->hasRole('teacher') ||
-                               $user->hasRole('teacher', 'web') ||
-                               $user->hasRole('teacher', 'sanctum');
-
             // Teachers can create assignments for their own courses
-            if ($hasTeacherRole) {
+            if ($user->hasRole('teacher')) {
                 return $course->teacher_id === $user->id;
             }
 
-            // Check if user has admin role - check all guards
-            $hasAdminRole = $user->hasRole('admin') ||
-                           $user->hasRole('admin', 'web') ||
-                           $user->hasRole('admin', 'sanctum');
-
             // Admins can create assignments for any course
-            return $hasAdminRole;
+            return $user->hasRole('admin');
         });
 
         // Define gate for enrolling in courses
@@ -125,54 +135,7 @@ class AuthServiceProvider extends ServiceProvider
             return $hasAdminRole;
         });
 
-        // Define gate for viewing assignment submissions
-        Gate::define('view-submissions', function (User $user, $assignment) {
-            // Handle if assignment ID is passed instead of Assignment object
-            if (is_string($assignment) || is_numeric($assignment)) {
-                $assignment = Assignment::findOrFail($assignment);
-            }
-
-            // Teachers can view submissions for their own assignments
-            if ($user->hasRole('teacher') || $user->hasRole('teacher', 'web') || $user->hasRole('teacher', 'sanctum')) {
-                return $assignment->course->teacher_id === $user->id;
-            }
-
-            // Admins can view submissions for any assignment
-            return $user->hasRole('admin') || $user->hasRole('admin', 'web') || $user->hasRole('admin', 'sanctum');
-        });
-
-        // Define gate for submitting assignments
-        Gate::define('submit-assignment', function (User $user, $assignment) {
-            // Handle if assignment ID is passed instead of Assignment object
-            if (is_string($assignment) || is_numeric($assignment)) {
-                $assignment = Assignment::findOrFail($assignment);
-            }
-
-            // Students can submit assignments
-            if ($user->hasRole('student') || $user->hasRole('student', 'web') || $user->hasRole('student', 'sanctum')) {
-                return $assignment->course->students()->where('user_id', $user->id)->exists();
-            }
-
-            // Admins can submit assignments if enrolled
-            return $user->hasRole('admin') || $user->hasRole('admin', 'web') || $user->hasRole('admin', 'sanctum');
-        });
-
-        // Define gate for grading submissions
-        Gate::define('grade-submission', function (User $user, $submission) {
-            // Handle if submission ID is passed instead of Submission object
-            if (is_string($submission) || is_numeric($submission)) {
-                $submission = Submission::findOrFail($submission);
-            }
-
-            // Teachers can grade submissions for their courses
-            if ($user->hasRole('teacher') || $user->hasRole('teacher', 'web') || $user->hasRole('teacher', 'sanctum')) {
-                return $submission->assignment->course->teacher_id === $user->id;
-            }
-
-            // Admins can grade any submission
-            return $user->hasRole('admin') || $user->hasRole('admin', 'web') || $user->hasRole('admin', 'sanctum');
-        });
-
+        
         // Implicitly grant "Super Admin" role all permissions
         // This works in the app by using gate-related functions like auth()->user->can()
         Gate::before(function ($user, $ability) {

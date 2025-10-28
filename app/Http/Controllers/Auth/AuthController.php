@@ -50,7 +50,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (!Auth::attempt($validated)) {
+        if (!Auth::guard('web')->attempt($validated)) {
             return response()->json([
                 'message' => 'Invalid credentials',
             ], 401);

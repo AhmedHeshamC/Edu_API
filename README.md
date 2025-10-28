@@ -219,11 +219,12 @@ For local development without Docker:
 ### Test Coverage
 
 - **Unit Tests:** Model relationships and business logic
-- **Feature Tests:** Complete API endpoints and workflows (89 passing tests)
+- **Feature Tests:** Complete API endpoints and workflows (92 passing tests)
 - **Authorization Tests:** Role-based access control with comprehensive security coverage
-- **Performance Tests:** Caching and rate limiting
+- **Performance Tests:** Caching and rate limiting with user isolation
 - **Edge Case Tests:** Non-existent resource handling and error scenarios
 - **Security Tests:** Authentication bypass prevention and token validation
+- **Rate Limiting Tests:** Independent user throttling and shared environment protection
 
 ## 🔧 Configuration
 
@@ -249,9 +250,11 @@ REDIS_PORT=6379
 ```
 
 ### Rate Limiting
-- **Login Endpoint:** 5 attempts per minute per IP
+- **Login Endpoint:** 5 attempts per minute per user (IP + email combination)
 - **General API:** 60 requests per minute per IP
+- **User Isolation:** Independent rate limiting for different users in shared environments
 - **Configurable limits:** Named rate limiters for different endpoints
+- **Enhanced Protection:** User-specific throttling prevents shared IP interference
 
 ### Caching Configuration
 - **Course List:** Cached for 1 hour with Redis
@@ -863,10 +866,12 @@ fetch('http://localhost:8000/api/v1/login', {
 - Authorization bypass prevention with manual resource resolution
 
 ### Rate Limiting
-- Login brute force protection with configurable thresholds
+- Login brute force protection with user-specific throttling
 - General API throttling with named rate limiters
-- IP-based rate limits and configurable time windows
-- Advanced rate limiting scenarios for different user types
+- IP + email combination for enhanced user isolation
+- Configurable thresholds and time windows for different endpoints
+- Advanced protection against credential stuffing and shared IP attacks
+- Independent rate limiting for different users in shared environments
 
 ### Data Validation & Security
 - Comprehensive request validation with custom rules

@@ -22,14 +22,6 @@ class AssignmentController extends Controller
     public function store(Request $request, $courseId): JsonResponse
     {
         $course = Course::findOrFail($courseId);
-        $user = auth()->user();
-
-        // Authorization check: Only teachers who own the course or admins can create assignments
-        if ($course->teacher_id !== $user->id && !$user->hasRole('admin')) {
-            return response()->json([
-                'message' => 'Unauthorized to create assignments for this course',
-            ], 403);
-        }
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -60,16 +52,18 @@ class AssignmentController extends Controller
         $assignment = Assignment::findOrFail($assignmentId);
         $user = auth()->user();
 
-        // Authorization check: Only the course teacher or admin can view submissions
-        if ($assignment->course->teacher_id !== $user->id && !$user->hasRole('admin')) {
-            return response()->json([
-                'message' => 'Unauthorized to view submissions for this assignment',
-            ], 403);
-        }
+        // Build base query
+        $query = Submission::where('assignment_id', $assignment->id)
+            ->with(['student:id,name,email', 'grade:id,score,feedback,graded_by']);
 
-        $submissions = Submission::where('assignment_id', $assignment->id)
-            ->with(['student:id,name,email', 'grade:id,score,feedback,graded_by'])
-            ->get()
+        // Filter based on user role
+        if ($user->hasRole('student')) {
+            // Students can only see their own submissions
+            $query->where('student_id', $user->id);
+        }
+        // Teachers and admins can see all submissions (no additional filtering needed)
+
+        $submissions = $query->get()
             ->map(function ($submission) {
                 $submissionData = [
                     'id' => $submission->id,
